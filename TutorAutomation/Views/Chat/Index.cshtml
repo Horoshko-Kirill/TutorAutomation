@@ -1,0 +1,59 @@
+﻿@model List<ChatConversation>
+@{
+    ViewData["Title"] = "Сообщения";
+    var me = (Guid)ViewBag.Me;
+    var active = ViewBag.ActiveConversation as ChatConversation;
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Мои диалоги</div>
+            <div class="list-group list-group-flush">
+                @foreach (var c in Model)
+                {
+                    var partner = c.User1Id == me ? c.User2 : c.User1;
+                    <a asp-action="Index" asp-route-partnerId="@partner.Id"
+                       class="list-group-item list-group-item-action @(active?.Id == c.Id ? "active" : "")">
+                        @partner.FullName
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        @if (active != null)
+        {
+            var partner = active.User1Id == me ? active.User2 : active.User1;
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">Чат с: @partner.FullName</div>
+                <div class="card-body" style="height: 380px; overflow-y: auto;">
+                    @foreach (var msg in active.Messages.OrderBy(m => m.CreatedAt))
+                    {
+                        var isMine = msg.SenderId == me;
+                        <div class="mb-2 d-flex @(isMine ? "justify-content-end" : "justify-content-start")">
+                            <div class="p-2 rounded @(isMine ? "bg-primary text-white" : "bg-light border")" style="max-width: 75%;">
+                                <div class="small fw-bold">@msg.Sender.FirstName</div>
+                                <div>@msg.Text</div>
+                                <div class="small opacity-75 text-end">@msg.CreatedAt.ToString("HH:mm")</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-action="Send" class="input-group">
+                        <input type="hidden" name="conversationId" value="@active.Id" />
+                        <input type="hidden" name="partnerId" value="@partner.Id" />
+                        <input type="text" name="text" class="form-control" placeholder="Введите сообщение..." required />
+                        <button class="btn btn-primary">Отправить</button>
+                    </form>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">Выберите диалог слева или нажмите «Написать» в каталоге репетиторов.</div>
+        }
+    </div>
+</div>

@@ -1,0 +1,123 @@
+﻿@model User
+@{
+    ViewData["Title"] = "Личный профиль";
+}
+
+<div class="row g-4">
+    <!-- ЛЕВАЯ КАРТОЧКА: ОСНОВНЫЕ СВЕДЕНИЯ ИЗ ТАБЛИЦЫ USERS -->
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold bg-dark text-white">Учётная запись</div>
+            <div class="card-body">
+                <h4 class="mb-1">@Model.FullName</h4>
+                <p class="text-muted mb-3">@Model.Email</p>
+
+                <ul class="list-group list-group-flush mb-3">
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">ID пользователя:</span>
+                        <code class="small">@Model.Id</code>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Телефон:</span>
+                        <span>@(Model.Phone ?? "Не указан")</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Часовой пояс:</span>
+                        <span>@Model.Timezone</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">E-mail подтверждён:</span>
+                        <span class="badge @(Model.IsEmailVerified ? "bg-success" : "bg-secondary")">
+                            @(Model.IsEmailVerified ? "Да" : "Нет")
+                        </span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Активных комнат:</span>
+                        <span class="fw-bold">@Model.RoomMemberships.Count</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Дата регистрации:</span>
+                        <span>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                    </li>
+                </ul>
+
+                @if (Model.TutorProfile != null)
+                {
+                    var avgRating = Model.TutorProfile.Reviews.Any()
+                        ? Model.TutorProfile.Reviews.Average(r => r.Rating).ToString("0.00")
+                        : "0.00";
+                    <div class="alert alert-info mb-0">
+                        <div class="fw-bold mb-1">Статус: Репетитор</div>
+                        <div class="small">Рейтинг: <b>★ @avgRating</b> (отзывов: @Model.TutorProfile.Reviews.Count)</div>
+                        <div class="small mt-1">
+                            Предметы:
+                            @(Model.TutorProfile.TutorSubjects.Any()
+                                ? string.Join(", ", Model.TutorProfile.TutorSubjects.Select(ts => ts.Subject.Name))
+                                : "не добавлены")
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- ПРАВАЯ КАРТОЧКА: РЕДАКТИРОВАНИЕ ЛИЧНОЙ ИНФОРМАЦИИ -->
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Редактирование личной информации</div>
+            <div class="card-body">
+                <form method="post" asp-action="Profile">
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Фамилия</label>
+                            <input type="text" name="lastName" value="@Model.LastName" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Имя *</label>
+                            <input type="text" name="firstName" value="@Model.FirstName" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Отчество</label>
+                            <input type="text" name="middleName" value="@Model.MiddleName" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Телефон</label>
+                            <input type="text" name="phone" value="@Model.Phone" class="form-control" placeholder="+37529..." />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Часовой пояс</label>
+                            <input type="text" name="timezone" value="@Model.Timezone" class="form-control" />
+                        </div>
+                    </div>
+
+                    @if (Model.TutorProfile != null)
+                    {
+                        <hr />
+                        <h6 class="fw-bold mb-3">Профессиональные данные репетитора (tutor_profiles)</h6>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Опыт преподавания (лет)</label>
+                            <input type="number" name="experienceYears" value="@Model.TutorProfile.ExperienceYears" min="0" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Образование</label>
+                            <input type="text" name="education" value="@Model.TutorProfile.Education" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">О себе (Bio)</label>
+                            <textarea name="bio" class="form-control" rows="2">@Model.TutorProfile.Bio</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Методика преподавания</label>
+                            <textarea name="methodology" class="form-control" rows="2">@Model.TutorProfile.Methodology</textarea>
+                        </div>
+                    }
+
+                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

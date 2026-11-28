@@ -1,0 +1,88 @@
+﻿@{
+    ViewData["Title"] = "Профиль репетитора и объявление";
+    var profile = ViewBag.TutorProfile as TutorProfile;
+    var allSubjects = ViewBag.AllSubjects as List<Subject> ?? new();
+}
+
+<h2>Управление предметами и объявлениями</h2>
+
+<div class="row g-4 mt-1">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">1. Мои предметы</div>
+            <div class="card-body">
+                <ul class="list-group mb-3">
+                    @foreach (var ts in profile!.TutorSubjects)
+                    {
+                        <li class="list-group-item">@ts.Subject.Name</li>
+                    }
+                </ul>
+                <form method="post" asp-action="AddSubject">
+                    <div class="input-group">
+                        <select name="subjectId" class="form-select">
+                            @foreach (var s in allSubjects)
+                            {
+                                <option value="@s.Id">@s.Name</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-outline-primary">Добавить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">2. Создать объявление с тарифом</div>
+            <div class="card-body">
+                <form method="post" asp-action="Create">
+                    <div class="mb-3">
+                        <label class="form-label">Предмет *</label>
+                        <select name="tutorSubjectId" class="form-select" required>
+                            @foreach (var ts in profile.TutorSubjects)
+                            {
+                                <option value="@ts.Id">@ts.Subject.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Заголовок объявления *</label>
+                        <input type="text" name="title" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Описание *</label>
+                        <textarea name="description" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Формат</label>
+                            <select name="lessonFormat" class="form-select">
+                                <option value="online">Онлайн</option>
+                                <option value="offline">Очно</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Город</label>
+                            <input type="text" name="city" class="form-control" value="Минск" />
+                        </div>
+                    </div>
+                    <hr />
+                    <h6>Тарифный план (lesson_plans)</h6>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <input type="text" name="planName" class="form-control" placeholder="Название (например, Абонемент 4 урока)" required />
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" name="lessonsCount" class="form-control" value="1" min="1" placeholder="Кол-во" required />
+                        </div>
+                        <div class="col-md-3">
+                            <input type="number" step="0.01" name="price" class="form-control" value="35" min="0" placeholder="Цена BYN" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">Опубликовать объявление</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

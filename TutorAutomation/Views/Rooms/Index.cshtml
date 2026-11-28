@@ -1,0 +1,54 @@
+﻿@model List<ConnectionRoom>
+@{
+    ViewData["Title"] = "Мои комнаты";
+    var currentUserId = (Guid)ViewBag.CurrentUserId;
+    var notifications = ViewBag.UnreadNotifications as List<Notification> ?? new();
+}
+
+@if (notifications.Any())
+{
+    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Новые уведомления (@notifications.Count):</strong>
+            @foreach (var n in notifications.Take(3))
+            {
+                <div class="small">• <b>@n.Title:</b> @n.Text</div>
+            }
+        </div>
+        <form method="post" asp-controller="Chat" asp-action="MarkNotificationsRead">
+            <button class="btn btn-sm btn-outline-dark">Отметить прочитанными</button>
+        </form>
+    </div>
+}
+
+<h2 class="mb-3">Комнаты взаимодействия</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">У вас пока нет активных комнат. Перейдите в <a asp-controller="Ads" asp-action="Index">каталог репетиторов</a>, чтобы начать обучение.</div>
+}
+
+<div class="row g-3">
+    @foreach (var room in Model)
+    {
+        var myMembership = room.Users.First(u => u.UserId == currentUserId);
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <span class="badge bg-primary">@room.TutorSubject.Subject.Name</span>
+                        <span class="badge bg-dark">Ваша роль: @myMembership.ConnectionType</span>
+                    </div>
+                    <h5 class="mt-2">Репетитор: @room.TutorSubject.TutorProfile.User.FullName</h5>
+                    <p class="mb-2 text-muted small">
+                        Участники: @string.Join(", ", room.Users.Select(u => $"{u.User.FullName} ({u.ConnectionType})"))
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="fw-bold text-success">Остаток занятий: @(room.Balance?.AvailableLessons ?? 0)</span>
+                        <a asp-action="Details" asp-route-id="@room.Id" class="btn btn-primary btn-sm">Открыть комнату</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
